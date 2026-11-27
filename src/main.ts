@@ -1,21 +1,26 @@
 import './style.css'
+import './ui/window.css'
 import './ui/interactive-area'
 import './ui/ui-window'
+import './ui/ui-window-manager'
 
 const container = document.getElementById('container')
 
 if (container) {
   container.innerHTML = `
     <interactive-area>
-      <ui-window>
-        <h1 slot="title">Generic Window</h1>
-        <p slot="content">Content Area</p>
-      </ui-window>
-      <ui-window>
-        <h1 slot="title">Footerable Window</h1>
-        <p slot="content">Content Area</p>
-        <footer slot="footer">Footer</footer>
-      </ui-window>
+      <ui-window-manager>
+        <ui-window heading="Generic Window" x="100px" y="200px" width="300px" height="150px">
+          <article class="window-content">
+            <p>Content Area</p>
+          </article>
+        </ui-window>
+        <ui-window heading="Footerable Window">
+          <article class="window-content">
+            <p>Inner content</p>
+          </article>
+        </ui-window>
+      </ui-window-manager>
     </interactive-area>
   `
 }

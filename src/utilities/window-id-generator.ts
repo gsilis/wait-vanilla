@@ -1,3 +1,5 @@
+import type { WindowID } from "../interfaces/window-config"
+
 function* generateWindowId(): Generator<number> {
   let id = 0
   while (true) {
@@ -5,4 +7,14 @@ function* generateWindowId(): Generator<number> {
   }
 }
 
-export default generateWindowId()
+const generator = generateWindowId()
+
+export default function(): WindowID {
+  const ID = generator.next()
+
+  if (typeof ID === 'number') {
+    return ID
+  } else {
+    return 0
+  }
+}

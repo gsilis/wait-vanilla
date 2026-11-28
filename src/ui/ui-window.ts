@@ -1,6 +1,8 @@
 import type { WindowID } from '../interfaces/window-config'
+import { castToBoolean } from '../utilities/cast-to'
 import { doCustomElement } from '../utilities/custom-elements'
 import { findWindowManager } from '../utilities/find-window-manager'
+import { px } from '../utilities/unit'
 import newWindowId from '../utilities/window-id-generator'
 import type { UIWindowManager } from './ui-window-manager'
 
@@ -22,16 +24,22 @@ template.innerHTML = `
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      border: 1px solid var(--title-color-1);
       border-top-left-radius: 10px;
       border-top-right-radius: 10px;
       border-bottom-left-radius: 5px;
       border-bottom-right-radius: 5px;
-      box-shadow: 0 10px 15px rgba(0,0,0,0.3);
+      box-shadow: 0 6px 40px rgba(0,0,0,0.18);
       position: absolute;
+      z-index: var(--z, 0);
       top: var(--y);
       left: var(--x);
       width: var(--width);
       height: var(--height);
+    }
+
+    .ui-window.active {
+      box-shadow: 0 10px 50px rgba(0,0,0,0.3);
     }
 
     header {
@@ -45,6 +53,12 @@ template.innerHTML = `
       width: 100%;
       white-space: nowrap;
       font-family: sans-serif;
+      background: var(--title-color-1);
+      color: var(--title-color-3);
+    }
+
+    .ui-window.active header {
+      color: black;
       background: linear-gradient(
         var(--title-color-0),
         var(--title-color-1) 50%,
@@ -78,27 +92,40 @@ template.innerHTML = `
   </div>
 `
 
-export class UIWindow extends HTMLElement {
-  static observedAttributes = ['heading', 'x', 'y', 'width', 'height']
+type UICoordinate = { x: number, y: number }
 
-  root: ShadowRoot
+export class UIWindow extends HTMLElement {
+  static observedAttributes = ['heading', 'x', 'y', 'width', 'height', 'active', 'enabled', 'draggable', 'resizable']
+
+  #root: ShadowRoot
   #windowID: WindowID
+  #uiWindow?: HTMLDivElement
   #header?: HTMLElement
   #manager?: UIWindowManager | null
-  #x: number = 0
-  #y: number = 0
-  #width: number = 100
-  #height: number = 75
+  #active = false
+  #enabled = true
+  #draggable = true
+  #resizable = false
+  #dragging = false
+  #resizing = null
+  #dragOffset: UICoordinate | null = null
+  #x = 0
+  #y = 0
+  #z = 0
+  #width = 100
+  #height = 75
 
   constructor() {
     super()
 
     this.#windowID = newWindowId()
-    this.root = this.attachShadow({ mode: 'open' })
-    this.root.appendChild(template.content.cloneNode(true))
-    const header = this.root.querySelector('header')
+    this.#root = this.attachShadow({ mode: 'open' })
+    this.#root.appendChild(template.content.cloneNode(true))
+    const uiWindow = this.#root.querySelector<HTMLDivElement>('div.ui-window')
+    const header = this.#root.querySelector('header')
 
     if (header) this.#header = header
+    if (uiWindow) this.#uiWindow = uiWindow
   }
 
   attributeChangedCallback(name: string, _: any, newValue: any) {
@@ -109,11 +136,26 @@ export class UIWindow extends HTMLElement {
       case 'y':
         this.#y = newValue
         break
+      case 'z':
+        this.#z = newValue
+        break
       case 'width':
         this.#width = newValue
         break
       case 'height':
         this.#height = newValue
+        break
+      case 'active':
+        this.#active = castToBoolean(newValue, true)
+        break
+      case 'enabled':
+        this.#enabled = castToBoolean(newValue, true)
+        break
+      case 'draggable':
+        this.#draggable = castToBoolean(newValue, true)
+        break
+      case 'resizable':
+        this.#resizable = castToBoolean(newValue, true)
         break
     }
 
@@ -136,6 +178,11 @@ export class UIWindow extends HTMLElement {
     this.#y = val
     this.#render()
   }
+  get z() { return this.#z }
+  set z(val: number) {
+    this.#z = val
+    this.#render()
+  }
   get width() { return this.#width }
   set width(val: number) {
     this.#width = val
@@ -146,6 +193,27 @@ export class UIWindow extends HTMLElement {
     this.#height = val
     this.#render()
   }
+  get active() { return this.#active }
+  set active(val: boolean) {
+    this.#active = val
+
+    if (val) {
+      this.#uiWindow?.classList.add('active')
+    } else {
+      this.#uiWindow?.classList.remove('active')
+    }
+
+    this.#render()
+  }
+  get enabled() { return this.#enabled }
+  set enabled(val: boolean) {
+    this.#enabled = val
+    if (this.#active && val === false) {
+      this.#active = false
+      this.#uiWindow?.classList.remove('active')
+    }
+    this.#render()
+  }
 
   connectedCallback() {
     this.#manager = findWindowManager(this)
@@ -153,14 +221,62 @@ export class UIWindow extends HTMLElement {
     if (!this.#manager) {
       console.warn('UIWindow instance added without UIWindowManager present')
       return
+    } else if (!this.#header) {
+      console.error('UIWindow instance does not have a header element')
+      return
     }
 
+    this.#header.addEventListener('pointerdown', this.onPointerDown)
+    this.#uiWindow?.addEventListener('pointerdown', this.onWindowFocus)
     this.#manager.addWindow(this)
-    this.#render()
+    this.#render()    
   }
 
   disconnectedCallback() {
     this.#manager?.removeWindow(this)
+    this.#header?.removeEventListener('pointerdown', this.onPointerDown)
+    this.#uiWindow?.removeEventListener('pointerdown', this.onWindowFocus)
+  }
+
+  onPointerDown = (event: PointerEvent) => {
+    if (!this.#manager) return
+
+    if (this.enabled) {
+      this.#manager.activate(this.#windowID)
+    }
+
+    if (this.#header) {
+      const { x: headerX, y: headerY } = this.#header.getBoundingClientRect()
+      this.#dragOffset = { x: event.clientX - headerX, y: event.clientY - headerY }
+    }
+
+    globalThis.addEventListener('pointerup', this.onPointerUp)
+    if (this.#draggable) {
+      this.#dragging = true
+      globalThis.addEventListener('pointermove', this.onPointerMove)
+    }
+  }
+
+  onPointerUp = () => {
+    globalThis.removeEventListener('pointerup', this.onPointerUp)
+    globalThis.removeEventListener('pointermove', this.onPointerMove)
+
+    this.#dragging = false
+    this.#resizing = null
+    this.#dragOffset = null
+  }
+
+  /* expect this to only trigger when the mouse is down and this element is active */
+  onPointerMove = (event: PointerEvent) => {
+    const { clientX, clientY } = event
+    const { x: offsetX, y: offsetY } = this.#dragOffset || { x: 0, y: 0 }
+
+    this.x = clientX - offsetX
+    this.y = clientY - offsetY
+  }
+
+  onWindowFocus = () => {
+    if (this.#enabled && this.#manager) this.#manager.activate(this.#windowID)
   }
 
   #render() {
@@ -170,8 +286,8 @@ export class UIWindow extends HTMLElement {
       this.#header.innerHTML = title || ''
     }
 
-    if (this.root) {
-      (this.root.host as HTMLElement).style = `--x: ${this.#x}; --y: ${this.#y}; --width: ${this.#width}; --height: ${this.#height}`
+    if (this.#root) {
+      (this.#root.host as HTMLElement).style = `--x: ${px(this.#x)}; --y: ${px(this.#y)}; --z: ${this.#z}; --width: ${px(this.#width)}; --height: ${px(this.#height)}`
     }
   }
 }

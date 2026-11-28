@@ -10,7 +10,7 @@ function* generateWindowId(): Generator<number> {
 const generator = generateWindowId()
 
 export default function(): WindowID {
-  const ID = generator.next()
+  const ID = generator.next().value
 
   if (typeof ID === 'number') {
     return ID

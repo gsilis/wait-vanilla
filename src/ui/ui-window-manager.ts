@@ -1,3 +1,4 @@
+import type { WindowID } from "../interfaces/window-config";
 import { doCustomElement } from "../utilities/custom-elements";
 import { WindowManager } from "../utilities/window-manager";
 import type { UIWindow } from "./ui-window";
@@ -38,6 +39,10 @@ export class UIWindowManager extends HTMLElement {
 
   removeWindow(uiWindow: UIWindow) {
     this.#windowManager.remove(uiWindow)
+  }
+
+  activate(windowID: WindowID) {
+    this.#windowManager.activate(windowID)
   }
 }
 

@@ -26,3 +26,29 @@ interactive-area {
   position: relative;
   overflow: hidden;
 }
+
+.layout {
+  display: flex;
+  height: 100%;
+  width: 100%;
+}
+
+.layout.horizontal {
+  flex-direction: column;
+}
+
+.layout.horizontal > * {
+  height: 100%;
+  flex: 1;
+}
+
+.layout.vertical {
+  flex-direction: row;
+  width: 100%;
+  flex: 1;
+}
+
+.layout.vertical > * {
+  width: 100%;
+  flex: 1;
+}

@@ -1,8 +1,9 @@
 import type { WindowID } from '../interfaces/window-config'
 import { castToBoolean } from '../utilities/cast-to'
 import { doCustomElement } from '../utilities/custom-elements'
+import { findInteractiveArea } from '../utilities/find-interactive-area'
 import { findWindowManager } from '../utilities/find-window-manager'
-import { px } from '../utilities/unit'
+import { px, raw } from '../utilities/unit'
 import newWindowId from '../utilities/window-id-generator'
 import type { UIWindowManager } from './ui-window-manager'
 
@@ -105,9 +106,11 @@ export class UIWindow extends HTMLElement {
   #active = false
   #enabled = true
   #draggable = true
+  #previousRect: DOMRect | null = null
   #resizable = false
   #dragging = false
   #resizing = null
+  #fullScreen = false
   #dragOffset: UICoordinate | null = null
   #x = 0
   #y = 0
@@ -227,6 +230,7 @@ export class UIWindow extends HTMLElement {
     }
 
     this.#header.addEventListener('pointerdown', this.onPointerDown)
+    this.#header.addEventListener('dblclick', this.onDoubleClick)
     this.#uiWindow?.addEventListener('pointerdown', this.onWindowFocus)
     this.#manager.addWindow(this)
     this.#render()    
@@ -235,6 +239,7 @@ export class UIWindow extends HTMLElement {
   disconnectedCallback() {
     this.#manager?.removeWindow(this)
     this.#header?.removeEventListener('pointerdown', this.onPointerDown)
+    this.#header?.removeEventListener('dblclick', this.onDoubleClick)
     this.#uiWindow?.removeEventListener('pointerdown', this.onWindowFocus)
   }
 
@@ -273,6 +278,35 @@ export class UIWindow extends HTMLElement {
 
     this.x = clientX - offsetX
     this.y = clientY - offsetY
+  }
+
+  onDoubleClick = (event: MouseEvent) => {
+    this.#fullScreen = !this.#fullScreen
+
+    if (this.#fullScreen) {
+      const area = findInteractiveArea(this)
+
+      if (area) {
+        this.#previousRect = new DOMRect(raw(this.x, 0), raw(this.y, 0), raw(this.width, 100), raw(this.height, 100))
+        this.x = 0
+        this.y = 0
+        this.width = area.width
+        this.height = area.height
+      }
+    } else if (this.#previousRect) {
+      this.x = this.#previousRect.x
+      this.y = this.#previousRect.y
+      this.width = this.#previousRect.width
+      this.height = this.#previousRect.height
+      this.#previousRect = null
+    } else {
+      this.x = 20
+      this.y = 20
+      this.width = 200
+      this.height = 150
+    }
+
+    this.#render()
   }
 
   onWindowFocus = () => {

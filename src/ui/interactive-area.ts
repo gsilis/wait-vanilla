@@ -22,6 +22,16 @@ export class InteractiveArea extends HTMLElement {
     const root = this.attachShadow({ mode: 'open' })
     root.appendChild(template.content.cloneNode(true))
   }
+
+  get width(): number {
+    const rect = this.getBoundingClientRect()
+    return rect.width
+  }
+
+  get height(): number {
+    const rect = this.getBoundingClientRect()
+    return rect.height
+  }
 }
 
 if (!customElements.get('interactive-area')) {

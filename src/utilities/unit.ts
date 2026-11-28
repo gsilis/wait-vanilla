@@ -8,3 +8,11 @@ export function px(val: number | string | void): string {
     return `${num}px`
   }
 }
+
+export function raw(val: any, defaultValue: number): number {
+  const str = `${val}`
+  const rawValue = str.replace(/px/, '')
+  const parsed = parseFloat(rawValue)
+
+  return isNaN(parsed) ? defaultValue : parsed
+}

@@ -1,3 +1,5 @@
+import { doCustomElement } from "../utilities/custom-elements"
+
 const template = document.createElement('template')
 template.innerHTML = `
   <style>
@@ -34,6 +36,4 @@ export class InteractiveArea extends HTMLElement {
   }
 }
 
-if (!customElements.get('interactive-area')) {
-  customElements.define('interactive-area', InteractiveArea)
-}
+doCustomElement('interactive-area', InteractiveArea)

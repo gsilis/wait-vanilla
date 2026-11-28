@@ -39,6 +39,10 @@ template.innerHTML = `
       height: var(--height);
     }
 
+    .ui-window.full-screen {
+      border-radius: 0;
+    }
+
     .ui-window.active {
       box-shadow: 0 10px 50px rgba(0,0,0,0.3);
     }
@@ -107,6 +111,7 @@ export class UIWindow extends HTMLElement {
   #enabled = true
   #draggable = true
   #previousRect: DOMRect | null = null
+  #areaOffset: UICoordinate | null = null
   #resizable = false
   #dragging = false
   #resizing = null
@@ -260,6 +265,13 @@ export class UIWindow extends HTMLElement {
       this.#dragging = true
       globalThis.addEventListener('pointermove', this.onPointerMove)
     }
+
+    const area = findInteractiveArea(this)
+
+    if (area) {
+      const areaDimensions = area.getBoundingClientRect()
+      this.#areaOffset = new DOMRect(areaDimensions.x, areaDimensions.y, 0, 0)
+    }
   }
 
   onPointerUp = () => {
@@ -275,9 +287,10 @@ export class UIWindow extends HTMLElement {
   onPointerMove = (event: PointerEvent) => {
     const { clientX, clientY } = event
     const { x: offsetX, y: offsetY } = this.#dragOffset || { x: 0, y: 0 }
+    const { x: areaOffsetX, y: areaOffsetY } = this.#areaOffset || { x: 0, y: 0 }
 
-    this.x = clientX - offsetX
-    this.y = clientY - offsetY
+    this.x = clientX - offsetX - areaOffsetX
+    this.y = clientY - offsetY - areaOffsetY
   }
 
   onDoubleClick = (event: MouseEvent) => {
@@ -293,17 +306,22 @@ export class UIWindow extends HTMLElement {
         this.width = area.width
         this.height = area.height
       }
+
+      this.#uiWindow?.classList?.add('full-screen')
     } else if (this.#previousRect) {
       this.x = this.#previousRect.x
       this.y = this.#previousRect.y
       this.width = this.#previousRect.width
       this.height = this.#previousRect.height
       this.#previousRect = null
+      this.#areaOffset = null
+      this.#uiWindow?.classList?.remove('full-screen')
     } else {
       this.x = 20
       this.y = 20
       this.width = 200
       this.height = 150
+      this.#uiWindow?.classList?.remove('full-screen')
     }
 
     this.#render()

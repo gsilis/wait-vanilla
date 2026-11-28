@@ -13,3 +13,16 @@ p, a {
   width: 100%;
   height: 100%;
 }
+
+interactive-area {
+  background: radial-gradient(ellipse at bottom, #001a6e, transparent),
+    radial-gradient(ellipse at top, #00516e, transparent),
+    radial-gradient(circle at right, black, transparent),
+    radial-gradient(circle at top right, #003e54, transparent),
+    radial-gradient(circle at top right, #003e54, transparent),
+    radial-gradient(circle at left, #000e3d, transparent),
+    radial-gradient(circle at bottom left, #000e3d, transparent),
+    radial-gradient(circle at bottom left, #000e3d, transparent);
+  position: relative;
+  overflow: hidden;
+}

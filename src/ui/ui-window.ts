@@ -3,6 +3,7 @@ import { castToBoolean } from '../utilities/cast-to'
 import { doCustomElement } from '../utilities/custom-elements'
 import { findInteractiveArea } from '../utilities/find-interactive-area'
 import { findWindowManager } from '../utilities/find-window-manager'
+import { TemporaryClassName } from '../utilities/temporary-classname'
 import { px, raw } from '../utilities/unit'
 import newWindowId from '../utilities/window-id-generator'
 import type { UIWindowManager } from './ui-window-manager'
@@ -39,6 +40,10 @@ template.innerHTML = `
       height: var(--height);
     }
 
+    .ui-window.fullscreening {
+      transition: width 200ms ease, height 200ms ease, top 200ms ease, left 200ms ease;
+    }
+
     .ui-window.full-screen {
       border-radius: 0;
     }
@@ -62,6 +67,10 @@ template.innerHTML = `
       color: var(--title-color-3);
     }
 
+    .ui-window header {
+      box-sizing: border-box;
+    }
+
     .ui-window.active header {
       color: black;
       background: linear-gradient(
@@ -69,7 +78,7 @@ template.innerHTML = `
         var(--title-color-1) 50%,
         var(--title-color-2) 96%,
         var(--title-color-3)
-      )
+      );
     }
 
     header h1 {
@@ -123,6 +132,8 @@ export class UIWindow extends HTMLElement {
   #width = 100
   #height = 75
 
+  #tempClasses: TemporaryClassName
+
   constructor() {
     super()
 
@@ -134,6 +145,7 @@ export class UIWindow extends HTMLElement {
 
     if (header) this.#header = header
     if (uiWindow) this.#uiWindow = uiWindow
+    this.#tempClasses = new TemporaryClassName(this.#uiWindow || this)
   }
 
   attributeChangedCallback(name: string, _: any, newValue: any) {
@@ -295,6 +307,7 @@ export class UIWindow extends HTMLElement {
 
   onDoubleClick = (event: MouseEvent) => {
     this.#fullScreen = !this.#fullScreen
+    this.#tempClasses.display('fullscreening', 200)
 
     if (this.#fullScreen) {
       const area = findInteractiveArea(this)

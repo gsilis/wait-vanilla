@@ -41,6 +41,14 @@ template.innerHTML = `
     }
 
     .ui-window.fullscreening {
+      transition: width 200ms ease, height 200ms ease;
+    }
+
+    .ui-window.moving {
+      transition: top 200ms ease, left 200ms ease;
+    }
+
+    .ui-window.fullscreening.moving {
       transition: width 200ms ease, height 200ms ease, top 200ms ease, left 200ms ease;
     }
 
@@ -301,13 +309,32 @@ export class UIWindow extends HTMLElement {
     const { x: offsetX, y: offsetY } = this.#dragOffset || { x: 0, y: 0 }
     const { x: areaOffsetX, y: areaOffsetY } = this.#areaOffset || { x: 0, y: 0 }
 
-    this.x = clientX - offsetX - areaOffsetX
-    this.y = clientY - offsetY - areaOffsetY
+    if (this.#fullScreen) {
+      this.#fullScreen = false
+      this.#uiWindow?.classList.remove('full-screen')
+      
+      if (this.#header && this.#previousRect) {
+        const headerRect = this.#header.getBoundingClientRect()
+        const halfHeight = headerRect.height / 2
+        const halfWidth = this.#previousRect.width / 2
+
+        this.#tempClasses.display('fullscreening', 200)
+        this.width = this.#previousRect.width
+        this.height = this.#previousRect.height
+        this.#dragOffset = { x: clientX - halfWidth - areaOffsetX, y: clientY - halfHeight - areaOffsetY }
+        this.x = this.#dragOffset.x
+        this.y = this.#dragOffset.y
+      }
+    } else {
+      this.x = clientX - offsetX - areaOffsetX
+      this.y = clientY - offsetY - areaOffsetY
+    }
   }
 
   onDoubleClick = (event: MouseEvent) => {
     this.#fullScreen = !this.#fullScreen
     this.#tempClasses.display('fullscreening', 200)
+    this.#tempClasses.display('moving', 200)
 
     if (this.#fullScreen) {
       const area = findInteractiveArea(this)
@@ -321,6 +348,7 @@ export class UIWindow extends HTMLElement {
       }
 
       this.#uiWindow?.classList?.add('full-screen')
+      this.#fullScreen = true
     } else if (this.#previousRect) {
       this.x = this.#previousRect.x
       this.y = this.#previousRect.y
@@ -329,12 +357,14 @@ export class UIWindow extends HTMLElement {
       this.#previousRect = null
       this.#areaOffset = null
       this.#uiWindow?.classList?.remove('full-screen')
+      this.#fullScreen = false
     } else {
       this.x = 20
       this.y = 20
       this.width = 200
       this.height = 150
       this.#uiWindow?.classList?.remove('full-screen')
+      this.#fullScreen = false
     }
 
     this.#render()

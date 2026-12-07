@@ -321,9 +321,9 @@ export class UIWindow extends HTMLElement {
         this.#tempClasses.display('fullscreening', 200)
         this.width = this.#previousRect.width
         this.height = this.#previousRect.height
-        this.#dragOffset = { x: clientX - halfWidth - areaOffsetX, y: clientY - halfHeight - areaOffsetY }
-        this.x = this.#dragOffset.x
-        this.y = this.#dragOffset.y
+        this.#dragOffset = { x: halfWidth, y: halfHeight }
+        this.x = clientX - halfWidth - areaOffsetX
+        this.y = clientY - halfHeight - areaOffsetY
       }
     } else {
       this.x = clientX - offsetX - areaOffsetX

@@ -1,4 +1,4 @@
-import type { AlertWindow } from "./ui/alert-window"
+import { CONFIRM_ALERT, type AlertWindow } from "./ui/alert-window"
 import { InteractiveArea } from "./ui/interactive-area"
 import type { UIWindowManager } from "./ui/ui-window-manager"
 
@@ -19,6 +19,10 @@ export class Game {
     const alert = document.createElement('alert-window') as AlertWindow
     const body = document.createElement('p') as HTMLParagraphElement
     body.innerText = `Testing this thing!`
+    alert.confirm = "OK"
+    alert.addEventListener(CONFIRM_ALERT, () => {
+      console.log('DONE')
+    })
 
     alert.body = body
     this.#windowManager.append(alert)

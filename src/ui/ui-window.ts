@@ -80,7 +80,7 @@ template.innerHTML = `
     }
 
     .ui-window.active header {
-      color: black;
+      color: oklch(from black calc(l + 0.3) c h);
       background: linear-gradient(
         var(--title-color-0),
         var(--title-color-1) 50%,

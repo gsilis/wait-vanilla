@@ -244,8 +244,7 @@ export class UIWindow extends HTMLElement {
   }
 
   connectedCallback() {
-    const host = (this.getRootNode() as ShadowRoot).host as HTMLElement
-    this.#manager = findWindowManager(host || this)
+    this.#manager = findWindowManager(this.#realParentNode())
 
     if (!this.#manager) {
       console.warn('UIWindow instance added without UIWindowManager present')
@@ -287,7 +286,7 @@ export class UIWindow extends HTMLElement {
       globalThis.addEventListener('pointermove', this.onPointerMove)
     }
 
-    const area = findInteractiveArea(this)
+    const area = findInteractiveArea(this.#realParentNode())
 
     if (area) {
       const areaDimensions = area.getBoundingClientRect()
@@ -373,6 +372,10 @@ export class UIWindow extends HTMLElement {
 
   onWindowFocus = () => {
     if (this.#enabled && this.#manager) this.#manager.activate(this.#windowID)
+  }
+
+  #realParentNode() {
+    return (this.getRootNode() as ShadowRoot).host as HTMLElement
   }
 
   #render() {

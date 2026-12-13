@@ -8,7 +8,7 @@ template.innerHTML = `
       height: 100%;
     }
 
-    .div.root {
+    div.root {
       overflow: hidden;
       position: relative;
     }

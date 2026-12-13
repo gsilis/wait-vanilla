@@ -97,6 +97,8 @@ template.innerHTML = `
       flex: 1 1;
       background: white;
       width: 100%;
+      display: flex;
+      flex-direction: column;
     }
 
     .label {

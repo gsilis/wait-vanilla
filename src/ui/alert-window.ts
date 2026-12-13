@@ -3,12 +3,39 @@ import type { UIWindow } from "./ui-window"
 
 const template = document.createElement('template')
 template.innerHTML = `
+  <style>
+    ui-window {
+      display: flex;
+
+      --base-color: var(--title-color-1);
+      --border-1: var(--base-color);
+      --bg-0: oklch(from var(--base-color) calc(l + (1 - l) * 0.7) c h);
+      --bg-1: oklch(from var(--base-color) calc(l + (1 - l) * 0.5) c h);
+    }
+
+    article {
+      flex: 1;
+    }
+
+    footer {
+      flex: 40px 0;
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      flex-direction: row-reverse;
+      background: linear-gradient(var(--bg-0), var(--bg-1));
+      border-top: 1px solid var(--border-1);
+      gap: 10px;
+      padding: 0 10px;
+    }
+  </style>
   <ui-window>
     <article class="window-content">
       <slot name="body"></slot>
     </article>
     <footer>
-      The Footer
+      <primary-button>OK</primary-button>
+      <secondary-button>Cancel</secondary-button>
     </footer>
   </ui-window>
 `

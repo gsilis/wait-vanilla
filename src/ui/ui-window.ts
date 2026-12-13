@@ -117,7 +117,7 @@ template.innerHTML = `
 type UICoordinate = { x: number, y: number }
 
 export class UIWindow extends HTMLElement {
-  static observedAttributes = ['heading', 'x', 'y', 'width', 'height', 'active', 'enabled', 'draggable', 'resizable']
+  static observedAttributes = ['heading', 'x', 'y', 'width', 'height', 'active', 'enabled', 'movable', 'resizable']
 
   #root: ShadowRoot
   #windowID: WindowID
@@ -126,7 +126,7 @@ export class UIWindow extends HTMLElement {
   #manager?: UIWindowManager | null
   #active = false
   #enabled = true
-  #draggable = true
+  #movable = true
   #previousRect: DOMRect | null = null
   #areaOffset: UICoordinate | null = null
   #resizable = false
@@ -179,8 +179,8 @@ export class UIWindow extends HTMLElement {
       case 'enabled':
         this.#enabled = castToBoolean(newValue, true)
         break
-      case 'draggable':
-        this.#draggable = castToBoolean(newValue, true)
+      case 'movable':
+        this.#movable = castToBoolean(newValue, true)
         break
       case 'resizable':
         this.#resizable = castToBoolean(newValue, true)
@@ -281,7 +281,7 @@ export class UIWindow extends HTMLElement {
     }
 
     globalThis.addEventListener('pointerup', this.onPointerUp)
-    if (this.#draggable) {
+    if (this.#movable) {
       this.#dragging = true
       globalThis.addEventListener('pointermove', this.onPointerMove)
     }

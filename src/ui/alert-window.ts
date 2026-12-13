@@ -27,7 +27,7 @@ export class AlertWindow extends HTMLElement {
     this.#ui = root.querySelector('ui-window') as UIWindow
     this.#ui.setAttribute('width', '300')
     this.#ui.setAttribute('height', '200')
-    this.#ui.setAttribute('draggable', 'true')
+    this.#ui.setAttribute('movable', 'true')
     this.#ui.setAttribute('resizable', 'true')
   }
 

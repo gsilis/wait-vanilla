@@ -10,6 +10,6 @@ export interface WindowConfig {
   enabled: boolean
   position: Position
   dimensions: Dimensions
-  draggable: boolean
+  movable: boolean
   resizable: boolean
 }

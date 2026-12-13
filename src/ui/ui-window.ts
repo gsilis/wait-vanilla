@@ -337,7 +337,7 @@ export class UIWindow extends HTMLElement {
     this.#tempClasses.display('moving', 200)
 
     if (this.#fullScreen) {
-      const area = findInteractiveArea(this)
+      const area = findInteractiveArea(this.#realParentNode())
 
       if (area) {
         this.#previousRect = new DOMRect(raw(this.x, 0), raw(this.y, 0), raw(this.width, 100), raw(this.height, 100))

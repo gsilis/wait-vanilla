@@ -36,8 +36,10 @@ export class AlertWindow extends HTMLElement {
   }
 
   set body(value: HTMLElement) {
+    this.#body?.remove()
     this.#body = value
     this.#body.slot = this.#bodySlot.name
+    this.append(this.#body)
   }
 }
 

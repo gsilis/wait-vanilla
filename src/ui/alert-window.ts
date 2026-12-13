@@ -15,6 +15,9 @@ template.innerHTML = `
 
     article {
       flex: 1;
+      padding: 15px;
+      font-size: 14px;
+      color: oklch(from black calc(l + 0.25) c h);
     }
 
     footer {

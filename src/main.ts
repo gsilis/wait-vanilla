@@ -6,6 +6,7 @@ import './ui/ui-window-manager'
 import './ui/alert-window'
 import './ui/primary-button'
 import './ui/secondary-button'
+import './ui/message-window'
 import { Game } from './game'
 
 const container = document.getElementById('container')

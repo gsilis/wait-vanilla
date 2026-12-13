@@ -1,11 +1,13 @@
 import { CONFIRM_ALERT, type AlertWindow } from "./ui/alert-window"
 import { InteractiveArea } from "./ui/interactive-area"
+import { WindowFactory } from "./utilities/window-factory"
 import type { UIWindowManager } from "./ui/ui-window-manager"
 
 export class Game {
   #container: HTMLElement
   #interactiveArea: InteractiveArea
   #windowManager: UIWindowManager
+  #windowFactory: WindowFactory
 
   constructor(container: HTMLElement) {
     this.#container = container
@@ -13,18 +15,12 @@ export class Game {
     this.#windowManager = document.createElement('ui-window-manager') as UIWindowManager
     this.#container.appendChild(this.#interactiveArea)
     this.#interactiveArea.appendChild(this.#windowManager)
+    this.#windowFactory = new WindowFactory()
   }
 
   run() {
-    const alert = document.createElement('alert-window') as AlertWindow
-    const body = document.createElement('p') as HTMLParagraphElement
-    body.innerText = `Testing this thing!`
-    alert.confirm = "OK"
-    alert.addEventListener(CONFIRM_ALERT, () => {
-      console.log('DONE')
-    })
+    const message = this.#windowFactory.create('message-window', { message: 'Welcome to the thing!', confirm: 'Got It!' })
 
-    alert.body = body
-    this.#windowManager.append(alert)
+    this.#windowManager.append(message)
   }
 }

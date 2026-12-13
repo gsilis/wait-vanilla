@@ -21,6 +21,6 @@ export class Game {
     body.innerText = `Testing this thing!`
 
     alert.body = body
-    this.#windowManager.appendChild(alert)
+    this.#windowManager.append(alert)
   }
 }

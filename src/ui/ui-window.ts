@@ -244,7 +244,8 @@ export class UIWindow extends HTMLElement {
   }
 
   connectedCallback() {
-    this.#manager = findWindowManager(this)
+    const host = (this.getRootNode() as ShadowRoot).host as HTMLElement
+    this.#manager = findWindowManager(host || this)
 
     if (!this.#manager) {
       console.warn('UIWindow instance added without UIWindowManager present')

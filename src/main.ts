@@ -9,6 +9,9 @@ import './ui/secondary-button'
 import './ui/message-window'
 import { Game } from './game'
 
+// Game modules
+import './games/match-game-module'
+
 const container = document.getElementById('container')
 let game: Game
 

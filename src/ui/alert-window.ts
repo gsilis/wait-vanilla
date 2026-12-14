@@ -1,5 +1,8 @@
+import type { ActionWindow } from "../interfaces/action-window"
+import type { StackCapable } from "../interfaces/stack-capable"
+import { ActionStack } from "../utilities/action-stack"
 import { doCustomElement } from "../utilities/custom-elements"
-import type { PrimaryButton } from "./primary-button"
+import { PrimaryButton } from "./primary-button"
 import type { SecondaryButton } from "./secondary-button"
 import type { UIWindow } from "./ui-window"
 
@@ -48,7 +51,7 @@ template.innerHTML = `
 export const CONFIRM_ALERT = 'confirm-alert'
 export const CANCEL_ALERT = 'cancel-alert'
 
-export class AlertWindow extends HTMLElement {
+export class AlertWindow extends HTMLElement implements StackCapable {
   static observedAttributes = ['cancel', 'confirm']
   #cancel: string | null = ''
   #confirm: string | null = ''
@@ -57,6 +60,7 @@ export class AlertWindow extends HTMLElement {
   #ui?: UIWindow
   #primaryButton?: PrimaryButton
   #secondaryButton?: SecondaryButton
+  #stack: ActionStack
 
   constructor() {
     super()
@@ -69,6 +73,7 @@ export class AlertWindow extends HTMLElement {
     this.#ui.setAttribute('height', '200')
     this.#ui.setAttribute('movable', 'true')
     this.#ui.setAttribute('resizable', 'true')
+    this.#stack = new ActionStack()
 
     if (!this.#ui) return
     this.#primaryButton = this.#ui.querySelector('primary-button') as PrimaryButton
@@ -126,12 +131,24 @@ export class AlertWindow extends HTMLElement {
     this.#render()
   }
 
+  addToStack(item: ActionWindow) {
+    return this.#stack.add(item)
+  }
+
+  removeFromStack(item: ActionWindow) {
+    return this.#stack.remove(item)
+  }
+
   #onConfirmClick = () => {
-    this.dispatchEvent(new CustomEvent(CONFIRM_ALERT))
+    if (this.#stack.confirm()) {
+      this.dispatchEvent(new CustomEvent(CONFIRM_ALERT))
+    }
   }
 
   #onCancelClick = () => {
-    this.dispatchEvent(new CustomEvent(CANCEL_ALERT))
+    if (this.#stack.cancel()) {
+      this.dispatchEvent(new CustomEvent(CANCEL_ALERT))
+    }
   }
 
   #render() {

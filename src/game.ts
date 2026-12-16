@@ -1,4 +1,4 @@
-import { CONFIRM_ALERT, type AlertWindow } from "./ui/alert-window"
+import { CONFIRM_ALERT } from "./ui/alert-window"
 import { InteractiveArea } from "./ui/interactive-area"
 import { WindowFactory } from "./utilities/window-factory"
 import type { UIWindowManager } from "./ui/ui-window-manager"
@@ -24,6 +24,9 @@ export class Game {
 
     message.addEventListener(CONFIRM_ALERT, () => {
       console.log('DONE AND DONE')
+    })
+    alert.addEventListener(CONFIRM_ALERT, () => {
+      alert.remove()
     })
 
     this.#windowManager.append(message)

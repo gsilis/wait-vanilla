@@ -19,7 +19,7 @@ export class DialogModule extends HTMLElement implements ActionWindow {
 
   connectedCallback() {
     const dialog = locateNearestOfType<AlertWindow>('alert-window', this)
-    // Need to figure out why this cannot find alert-window
+
     if (!dialog) return
 
     this.#ancestorWindow = dialog

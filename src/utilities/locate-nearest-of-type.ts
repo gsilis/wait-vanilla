@@ -3,7 +3,9 @@ export function locateNearestOfType<T extends HTMLElement>(nodeName: string, sta
   let looking = true
 
   while (looking) {
-    if (thisElement && thisElement.nodeName === nodeName) {
+    const thisNodeName = nodeNameFor(thisElement)
+
+    if (thisElement && thisNodeName === nodeName) {
       looking = false
     } else if (thisElement && thisElement.parentElement !== null) {
       thisElement = thisElement.parentElement
@@ -15,4 +17,11 @@ export function locateNearestOfType<T extends HTMLElement>(nodeName: string, sta
   }
 
   return thisElement as T
+}
+
+export function nodeNameFor(element?: Element): string {
+  if (!element) return ''
+
+  const name = element.nodeName || ''
+  return name.toLowerCase()
 }

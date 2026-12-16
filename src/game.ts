@@ -15,7 +15,7 @@ export class Game {
     this.#windowManager = document.createElement('ui-window-manager') as UIWindowManager
     this.#container.appendChild(this.#interactiveArea)
     this.#interactiveArea.appendChild(this.#windowManager)
-    this.#windowFactory = new WindowFactory()
+    this.#windowFactory = new WindowFactory(20, 20, 10, 10)
   }
 
   run() {

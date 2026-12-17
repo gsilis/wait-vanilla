@@ -11,6 +11,7 @@ import { Game } from './game'
 
 // Game modules
 import './games/match-game-module'
+import './games/clicker-module'
 
 const container = document.getElementById('container')
 let game: Game

@@ -21,6 +21,7 @@ export class Game {
   run() {
     const message = this.#windowFactory.create('message-window', { message: 'Welcome to the thing!', confirm: 'Got It!' })
     const alert = this.#windowFactory.createAlertWith('match-game-module', { confirm: 'OK' })
+    const clicker = this.#windowFactory.createAlertWith('clicker-module', { cancel: 'Cancel' })
 
     message.addEventListener(CONFIRM_ALERT, () => {
       console.log('DONE AND DONE')
@@ -31,5 +32,6 @@ export class Game {
 
     this.#windowManager.append(message)
     this.#windowManager.append(alert)
+    this.#windowManager.append(clicker)
   }
 }
